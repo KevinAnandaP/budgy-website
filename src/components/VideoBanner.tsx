@@ -43,55 +43,68 @@ export function VideoBanner() {
     <section
       id="reel"
       aria-label="Budgy launch motion reel"
-      className="relative w-full bg-[#0a0b0e] py-10 text-white sm:py-16"
+      className="relative h-[68vh] min-h-[420px] w-full overflow-hidden bg-[#050608] text-white sm:h-[82vh]"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#98a0b2]">
-              Motion Reel · 20s Product Tour
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
-              From balance check to logged expense.
-            </h2>
-          </div>
+      <video
+        ref={videoRef}
+        src="/media/budgy-launch.mp4"
+        width={1920}
+        height={1080}
+        muted={isMuted}
+        loop
+        playsInline
+        preload="metadata"
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        className="h-full w-full object-cover opacity-85"
+      />
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={isPlaying ? 'Pause motion reel' : 'Play motion reel'}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#252933] bg-[#14161b] px-4 text-sm font-medium text-white transition-colors hover:border-white/40 hover:bg-[#1c1f26]"
-            >
-              {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-              <span>{isPlaying ? 'Pause' : 'Play'}</span>
-            </button>
+      {/* Cinematic warm-amber & cobalt dark vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050608] via-transparent to-[#050608]/55"
+      />
 
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label={isMuted ? 'Unmute motion reel' : 'Mute motion reel'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#252933] bg-[#14161b] text-white transition-colors hover:border-white/40 hover:bg-[#1c1f26]"
-            >
-              {isMuted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
+      {/* Split editorial kinetic typography (echoing Buttermax video banner) */}
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-between px-5 sm:px-10">
+        <p className="text-xl font-black uppercase leading-none tracking-[-0.04em] text-white/90 sm:text-4xl">
+          OFFLINE,
+          <br />
+          EVERYDAY
+        </p>
+        <p
+          aria-hidden="true"
+          className="hidden scale-x-[-1] text-right text-4xl font-black uppercase leading-none tracking-[-0.04em] text-[#ffd600]/45 blur-[0.8px] md:block"
+        >
+          OFFLINE,
+          <br />
+          EVERYDAY
+        </p>
+      </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-[#252933] bg-black shadow-2xl">
-          <video
-            ref={videoRef}
-            src="/media/budgy-launch.mp4"
-            width={1920}
-            height={1080}
-            muted={isMuted}
-            loop
-            playsInline
-            preload="metadata"
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-            className="aspect-video w-full object-cover"
-          />
+      {/* Bottom controls (R-39 pause/mute accessibility) */}
+      <div className="absolute inset-x-0 bottom-5 z-10 mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8">
+        <span className="text-xs font-bold uppercase tracking-[0.14em] text-white/80">
+          Budgy Launch Reel · 60 fps
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? 'Pause motion reel' : 'Play motion reel'}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 text-xs font-bold uppercase tracking-wide text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#0a0b0e]"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+            <span>{isPlaying ? 'Pause' : 'Play'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute motion reel' : 'Mute motion reel'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#0a0b0e]"
+          >
+            {isMuted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
+          </button>
         </div>
       </div>
     </section>
