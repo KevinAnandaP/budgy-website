@@ -63,7 +63,7 @@ export function StatementStrip() {
             className="rounded-2xl border-2 border-[#111318] bg-white p-5 text-[#111318] shadow-[8px_8px_0px_#111318]"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#16a34a] text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#15803d] text-white">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="rounded-md bg-[#111318] px-2 py-1 text-xs font-semibold text-white">
