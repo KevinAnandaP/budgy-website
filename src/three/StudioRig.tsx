@@ -25,11 +25,11 @@ export function StudioRig({ accentColor = '#2457db' }: StudioRigProps) {
           target={[0, 0, 0]}
         />
         <Lightformer
-          form="ring"
-          intensity={2.4}
-          color="#ffd600"
+          form="rect"
+          intensity={2.2}
+          color="#fff4bf"
           position={[-5, 2, 2]}
-          scale={5}
+          scale={[5, 5, 1]}
           target={[0, 0, 0]}
         />
         <Lightformer

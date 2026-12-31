@@ -60,8 +60,9 @@ export function Detail3DView({ module, onClose, onNavigate }: Detail3DViewProps)
       transition={{ duration: 0.2 }}
       ref={scrollContainerRef}
       onScroll={handleScroll}
-      style={{ backgroundColor: module.accentBg }}
-      className="fixed inset-0 z-40 overflow-y-auto text-white"
+      data-lenis-prevent
+      style={{ backgroundColor: module.accentBg, WebkitOverflowScrolling: 'touch' }}
+      className="fixed inset-0 z-40 overflow-y-auto overscroll-contain touch-pan-y text-white"
     >
       {/* Floating minimal case-study nav */}
       <div className="sticky top-0 z-30 flex items-center justify-between px-5 py-4 sm:px-8">
@@ -98,9 +99,13 @@ export function Detail3DView({ module, onClose, onNavigate }: Detail3DViewProps)
           {module.shortTitle}
         </h2>
 
-        {/* Real WebGL 3D Object rotating vertically as you scroll */}
-        <div className="absolute inset-0 z-10 mx-auto h-full w-full max-w-[640px]">
-          <Canvas dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
+        {/* Real WebGL 3D Object rotating vertically as you scroll — pointer-events-none so mobile touch scrolls freely */}
+        <div className="pointer-events-none absolute inset-0 z-10 mx-auto h-full w-full max-w-[640px]">
+          <Canvas
+            dpr={[1, 2]}
+            gl={{ alpha: true, antialias: true }}
+            style={{ pointerEvents: 'none', touchAction: 'pan-y' }}
+          >
             <PerspectiveCamera makeDefault position={[0, 0, 5.1]} fov={38} />
             <StudioRig accentColor={module.accentBg} />
             <FeatureObjectById id={module.id} hovered scrollRotation={scrollRotRef} scale={1.15} />

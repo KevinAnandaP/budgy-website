@@ -105,6 +105,7 @@ export default function App() {
             width: '100vw',
             height: '100vh',
             pointerEvents: 'none',
+            touchAction: 'pan-y',
             zIndex: 15
           }}
         >

@@ -125,29 +125,29 @@ export function BudgetDisc3D({ hovered = false, scrollRotation, scale = 1 }: Obj
   return (
     <Float speed={1.9} rotationIntensity={0.2} floatIntensity={0.3}>
       <group ref={ref}>
-        {/* Outer translucent display frame */}
-        <RoundedBox args={[2.2, 2.2, 0.34]} radius={0.18} smoothness={4}>
+        {/* Outer translucent display frame — thick enough to enclose disc + torus cleanly */}
+        <RoundedBox args={[2.2, 2.2, 0.5]} radius={0.2} smoothness={4}>
           <meshPhysicalMaterial
             color="#fff4bf"
             transmission={0.62}
             transparent
             roughness={0.16}
-            thickness={0.5}
+            thickness={0.6}
             clearcoat={1}
           />
         </RoundedBox>
-        {/* Spinning metallic gold disc + cobalt budget ring */}
-        <group ref={discRef} position={[0, 0, 0.06]}>
+        {/* Spinning metallic gold disc + cobalt budget ring fully enclosed inside frame */}
+        <group ref={discRef} position={[0, 0, 0]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.84, 0.84, 0.08, 48]} />
+            <cylinderGeometry args={[0.82, 0.82, 0.06, 48]} />
             <meshStandardMaterial color="#f5b82e" metalness={0.94} roughness={0.15} />
           </mesh>
           <mesh position={[0, 0, 0.05]}>
-            <torusGeometry args={[0.62, 0.11, 20, 48, Math.PI * 1.45]} />
+            <torusGeometry args={[0.6, 0.075, 20, 48, Math.PI * 1.45]} />
             <meshStandardMaterial color="#2457db" metalness={0.45} roughness={0.2} />
           </mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.02]}>
-            <cylinderGeometry args={[0.24, 0.24, 0.12, 24]} />
+            <cylinderGeometry args={[0.24, 0.24, 0.1, 24]} />
             <meshStandardMaterial color="#111318" metalness={0.8} roughness={0.2} />
           </mesh>
         </group>
@@ -243,24 +243,24 @@ export function PrivacySlate3D({ hovered = false, scrollRotation, scale = 1 }: O
     <Float speed={2} rotationIntensity={0.24} floatIntensity={0.32}>
       <group ref={ref}>
         {/* Brushed gold armored bezel */}
-        <RoundedBox args={[2.35, 1.8, 0.34]} radius={0.2} smoothness={5}>
+        <RoundedBox args={[2.35, 1.8, 0.3]} radius={0.2} smoothness={5}>
           <meshStandardMaterial color="#eab308" metalness={0.92} roughness={0.18} />
         </RoundedBox>
-        {/* Glossy deep cobalt glass slate */}
-        <RoundedBox args={[2.06, 1.5, 0.38]} radius={0.14} smoothness={4}>
+        {/* Glossy deep cobalt glass slate (strictly inside gold bezel, no z-fighting) */}
+        <RoundedBox args={[2.04, 1.48, 0.22]} radius={0.14} smoothness={4} position={[0, 0, 0.05]}>
           <meshPhysicalMaterial
             color="#1e40af"
             emissive="#2457db"
-            emissiveIntensity={0.4}
+            emissiveIntensity={0.35}
             metalness={0.2}
-            roughness={0.08}
+            roughness={0.1}
             clearcoat={1}
           />
         </RoundedBox>
-        {/* Floating liquid-chrome privacy sphere */}
-        <mesh ref={orbRef} position={[0, 0, 0.32]}>
-          <sphereGeometry args={[0.42, 32, 32]} />
-          <meshStandardMaterial color="#ffffff" metalness={1} roughness={0.05} />
+        {/* Floating liquid-chrome privacy sphere cleanly hovering in front of slate (zero clipping) */}
+        <mesh ref={orbRef} position={[0, 0, 0.54]}>
+          <sphereGeometry args={[0.32, 32, 32]} />
+          <meshStandardMaterial color="#e8eefc" metalness={0.96} roughness={0.08} />
         </mesh>
       </group>
     </Float>
