@@ -7,6 +7,9 @@ import { StatementStrip } from './components/StatementStrip';
 import { FeatureShowcase } from './components/FeatureShowcase';
 import { FeatureDetailView } from './components/FeatureDetailView';
 import { WipeTransition } from './components/WipeTransition';
+import { LocalPrivacySpec } from './components/LocalPrivacySpec';
+import { ChangelogFaq } from './components/ChangelogFaq';
+import { Footer } from './components/Footer';
 import type { FeatureModule } from './data/budgyContent';
 
 export default function App() {
@@ -39,7 +42,10 @@ export default function App() {
         <VideoBanner />
         <StatementStrip />
         <FeatureShowcase onSelectFeature={openFeatureWithWipe} />
+        <LocalPrivacySpec />
+        <ChangelogFaq />
       </main>
+      <Footer />
 
       <AnimatePresence>
         {activeFeature && (
