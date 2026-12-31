@@ -1,12 +1,20 @@
-import { BudgyLogo } from './components/BudgyLogo';
-import { APP_VERSION, APK_SIZE } from './data/budgyContent';
+import { useEffect, useState } from 'react';
+import { Navbar } from './components/Navbar';
+import { Hero3DPhone } from './components/Hero3DPhone';
 
 export default function App() {
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-8">
-      <BudgyLogo size={64} />
-      <h1 className="text-4xl font-bold tracking-tight">Budgy {APP_VERSION}</h1>
-      <p className="text-sm opacity-75">Scaffold ready ({APK_SIZE} Android APK).</p>
-    </main>
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Navbar isDark={isDark} onToggleTheme={() => setIsDark((v) => !v)} />
+      <main>
+        <Hero3DPhone />
+      </main>
+    </div>
   );
 }
