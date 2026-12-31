@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PerspectiveCamera, View } from '@react-three/drei';
 import { ArrowUpRight } from 'lucide-react';
 import { FEATURE_MODULES, type FeatureModule } from '../data/budgyContent';
+import { getModulePath, isPlainLeftClick } from '../utils/moduleRoute';
 import { FeatureObjectById } from '../three/ShowcaseObjects3D';
 import { StudioRig } from '../three/StudioRig';
 
@@ -46,10 +47,15 @@ export function ShowcaseGrid3D({ onSelectFeature }: ShowcaseGrid3DProps) {
           {FEATURE_MODULES.map((mod) => {
             const isHovered = hoveredId === mod.id;
             return (
-              <button
+              <a
                 key={mod.id}
-                type="button"
-                onClick={() => onSelectFeature(mod)}
+                href={getModulePath(mod.id)}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onSelectFeature(mod);
+                  }
+                }}
                 onPointerEnter={() => setHoveredId(mod.id)}
                 onPointerLeave={() => setHoveredId((cur) => (cur === mod.id ? null : cur))}
                 onFocus={() => setHoveredId(mod.id)}
@@ -78,7 +84,7 @@ export function ShowcaseGrid3D({ onSelectFeature }: ShowcaseGrid3DProps) {
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-              </button>
+              </a>
             );
           })}
         </div>

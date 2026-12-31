@@ -4,6 +4,7 @@ import { PerspectiveCamera } from '@react-three/drei';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Download, X } from 'lucide-react';
 import { APK_RELEASE_URL, APK_SIZE, FEATURE_MODULES, type FeatureModule } from '../data/budgyContent';
+import { getModulePath, isPlainLeftClick } from '../utils/moduleRoute';
 import { FeatureObjectById } from '../three/ShowcaseObjects3D';
 import { StudioRig } from '../three/StudioRig';
 
@@ -169,22 +170,32 @@ export function Detail3DView({ module, onClose, onNavigate }: Detail3DViewProps)
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#d8dde8] pt-8">
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate(prevMod)}
+              <a
+                href={getModulePath(prevMod.id)}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onNavigate(prevMod);
+                  }
+                }}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0a0b0e]/25 bg-white px-4 text-xs font-bold uppercase tracking-wide text-[#0a0b0e] hover:bg-[#0a0b0e] hover:text-white"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>{prevMod.shortTitle}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate(nextMod)}
+              </a>
+              <a
+                href={getModulePath(nextMod.id)}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onNavigate(nextMod);
+                  }
+                }}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0a0b0e]/25 bg-white px-4 text-xs font-bold uppercase tracking-wide text-[#0a0b0e] hover:bg-[#0a0b0e] hover:text-white"
               >
                 <span>{nextMod.shortTitle}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </a>
             </div>
 
             <a

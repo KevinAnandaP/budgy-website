@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { View } from '@react-three/drei';
 import { AnimatePresence } from 'framer-motion';
@@ -14,6 +14,11 @@ import { ZigzagTransition } from './components/ZigzagTransition';
 import { Footer3D } from './components/Footer3D';
 import { WebGLErrorBoundary } from './components/WebGLErrorBoundary';
 import type { FeatureModule } from './data/budgyContent';
+import {
+  DEFAULT_PAGE_TITLE,
+  getModulePath,
+  resolveModuleFromPath
+} from './utils/moduleRoute';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,15 +26,36 @@ export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const wipeTimersRef = useRef<number[]>([]);
-  const [activeFeature, setActiveFeature] = useState<FeatureModule | null>(null);
+  const closingRef = useRef(false);
+  const [activeFeature, setActiveFeature] = useState<FeatureModule | null>(() =>
+    resolveModuleFromPath(window.location.pathname)
+  );
   const [wipeColor, setWipeColor] = useState('#2457db');
   const [wiping, setWiping] = useState(false);
 
   useEffect(() => {
+    // Normalize unknown non-root paths back to '/' while preserving hash anchors
+    if (window.location.pathname !== '/' && !resolveModuleFromPath(window.location.pathname)) {
+      window.history.replaceState({}, '', `/${window.location.hash}`);
+    }
+
+    const onPopState = () => {
+      closingRef.current = false;
+      wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
+      setWiping(false);
+      setActiveFeature(resolveModuleFromPath(window.location.pathname));
+    };
+
+    window.addEventListener('popstate', onPopState);
     return () => {
+      window.removeEventListener('popstate', onPopState);
       wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
     };
   }, []);
+
+  useEffect(() => {
+    document.title = activeFeature ? `${activeFeature.title} | Budgy` : DEFAULT_PAGE_TITLE;
+  }, [activeFeature]);
 
   // Butter-smooth inertial scroll synced with GSAP ScrollTrigger (disabled under prefers-reduced-motion)
   useEffect(() => {
@@ -66,20 +92,59 @@ export default function App() {
     }
   }, [activeFeature]);
 
-  const openFeatureWithZigzag = (mod: FeatureModule) => {
-    if (wiping) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setActiveFeature(mod);
+  const openFeatureWithZigzag = useCallback(
+    (mod: FeatureModule) => {
+      if (wiping) return;
+      closingRef.current = false;
+      const nextPath = getModulePath(mod.id);
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({ moduleId: mod.id, fromHome: true }, '', nextPath);
+      }
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        setActiveFeature(mod);
+        return;
+      }
+      wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
+      setWipeColor(mod.accentBg);
+      setWiping(true);
+      const t1 = window.setTimeout(() => setActiveFeature(mod), 280);
+      const t2 = window.setTimeout(() => setWiping(false), 760);
+      wipeTimersRef.current = [t1, t2];
+    },
+    [wiping]
+  );
+
+  const navigateModule = useCallback((next: FeatureModule) => {
+    closingRef.current = false;
+    const nextPath = getModulePath(next.id);
+    if (window.location.pathname !== nextPath) {
+      window.history.replaceState(
+        { moduleId: next.id, fromHome: Boolean(window.history.state?.fromHome) },
+        '',
+        nextPath
+      );
+    }
+    setActiveFeature(next);
+  }, []);
+
+  const closeFeature = useCallback(() => {
+    if (closingRef.current) return;
+    wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
+    setWiping(false);
+
+    if (window.history.state?.fromHome && window.location.pathname !== '/') {
+      closingRef.current = true;
+      window.history.back();
       return;
     }
-    wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
-    setWipeColor(mod.accentBg);
-    setWiping(true);
-    const t1 = window.setTimeout(() => setActiveFeature(mod), 280);
-    const t2 = window.setTimeout(() => setWiping(false), 760);
-    wipeTimersRef.current = [t1, t2];
-  };
+
+    if (window.location.pathname !== '/') {
+      window.history.replaceState({}, '', '/');
+    }
+    setActiveFeature(null);
+  }, []);
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-[#ffd600] text-[#0a0b0e]">
@@ -117,8 +182,8 @@ export default function App() {
         {activeFeature && (
           <Detail3DView
             module={activeFeature}
-            onClose={() => setActiveFeature(null)}
-            onNavigate={(next) => setActiveFeature(next)}
+            onClose={closeFeature}
+            onNavigate={navigateModule}
           />
         )}
       </AnimatePresence>
