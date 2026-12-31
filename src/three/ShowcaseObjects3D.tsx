@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Float, RoundedBox } from '@react-three/drei';
 
 interface ObjectProps {
@@ -13,8 +13,13 @@ function useInteractiveSpin(
   ref: React.RefObject<THREE.Group | null>,
   hovered: boolean,
   speed: number,
+  baseScale: number,
   scrollRotation?: React.MutableRefObject<number>
 ) {
+  const viewport = useThree((s) => s.viewport);
+  // Fit 2.6-unit rotating bounding diameter cleanly inside narrow mobile <View> portals
+  const fitScale = Math.min(baseScale, (viewport.width * 0.76) / 2.65, (viewport.height * 0.78) / 2.65);
+
   useFrame((state, delta) => {
     const g = ref.current;
     if (!g) return;
@@ -22,7 +27,7 @@ function useInteractiveSpin(
     const extra = scrollRotation ? scrollRotation.current * Math.PI * 1.4 : 0;
     const targetY = t * speed + (hovered ? 0.65 : 0) + extra;
     const targetX = Math.sin(t * 0.8) * 0.16 + (hovered ? -0.18 : 0) + (scrollRotation ? scrollRotation.current * 0.7 : 0);
-    const targetS = hovered ? 1.1 : 1.0;
+    const targetS = fitScale * (hovered ? 1.08 : 1.0);
 
     const k = 1 - Math.exp(-6 * delta);
     g.rotation.y += (targetY - g.rotation.y) * k;
@@ -34,11 +39,11 @@ function useInteractiveSpin(
 /** 01: Sculpted 3D Metallic Multi-Wallet Card Vault */
 export function WalletVault3D({ hovered = false, scrollRotation, scale = 1 }: ObjectProps) {
   const ref = useRef<THREE.Group>(null);
-  useInteractiveSpin(ref, hovered, 0.35, scrollRotation);
+  useInteractiveSpin(ref, hovered, 0.35, scale, scrollRotation);
 
   return (
     <Float speed={2} rotationIntensity={0.25} floatIntensity={0.35}>
-      <group ref={ref} scale={scale}>
+      <group ref={ref}>
         {/* Main glossy cobalt wallet shell */}
         <RoundedBox args={[2.2, 1.5, 0.42]} radius={0.22} smoothness={5}>
           <meshPhysicalMaterial color="#2457db" metalness={0.35} roughness={0.18} clearcoat={1} clearcoatRoughness={0.08} />
@@ -66,12 +71,12 @@ export function WalletVault3D({ hovered = false, scrollRotation, scale = 1 }: Ob
 /** 02: Translucent Mechanical 3D Numpad Block */
 export function KeypadBlock3D({ hovered = false, scrollRotation, scale = 1 }: ObjectProps) {
   const ref = useRef<THREE.Group>(null);
-  useInteractiveSpin(ref, hovered, 0.3, scrollRotation);
+  useInteractiveSpin(ref, hovered, 0.3, scale, scrollRotation);
 
   const keyColors = ['#2457db', '#ffffff', '#ffffff', '#ffffff', '#ffd600', '#ffffff', '#ffffff', '#ffffff', '#dc2626'];
   return (
     <Float speed={2.2} rotationIntensity={0.22} floatIntensity={0.3}>
-      <group ref={ref} scale={scale}>
+      <group ref={ref}>
         <RoundedBox args={[2.1, 2.25, 0.44]} radius={0.2} smoothness={5}>
           <meshPhysicalMaterial
             color="#e9effc"
@@ -109,7 +114,7 @@ export function KeypadBlock3D({ hovered = false, scrollRotation, scale = 1 }: Ob
 export function BudgetDisc3D({ hovered = false, scrollRotation, scale = 1 }: ObjectProps) {
   const ref = useRef<THREE.Group>(null);
   const discRef = useRef<THREE.Group>(null);
-  useInteractiveSpin(ref, hovered, 0.22, scrollRotation);
+  useInteractiveSpin(ref, hovered, 0.22, scale, scrollRotation);
 
   useFrame((_, delta) => {
     if (discRef.current) {
@@ -119,7 +124,7 @@ export function BudgetDisc3D({ hovered = false, scrollRotation, scale = 1 }: Obj
 
   return (
     <Float speed={1.9} rotationIntensity={0.2} floatIntensity={0.3}>
-      <group ref={ref} scale={scale}>
+      <group ref={ref}>
         {/* Outer translucent display frame */}
         <RoundedBox args={[2.2, 2.2, 0.34]} radius={0.18} smoothness={4}>
           <meshPhysicalMaterial
@@ -155,7 +160,7 @@ export function BudgetDisc3D({ hovered = false, scrollRotation, scale = 1 }: Obj
 export function RecurringPod3D({ hovered = false, scrollRotation, scale = 1 }: ObjectProps) {
   const ref = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
-  useInteractiveSpin(ref, hovered, 0.32, scrollRotation);
+  useInteractiveSpin(ref, hovered, 0.32, scale, scrollRotation);
 
   useFrame((_, delta) => {
     if (ringRef.current) ringRef.current.rotation.z += delta * (hovered ? 2.6 : 1.0);
@@ -163,7 +168,7 @@ export function RecurringPod3D({ hovered = false, scrollRotation, scale = 1 }: O
 
   return (
     <Float speed={2.1} rotationIntensity={0.25} floatIntensity={0.32}>
-      <group ref={ref} scale={scale}>
+      <group ref={ref}>
         <RoundedBox args={[1.65, 2.3, 0.56]} radius={0.24} smoothness={5}>
           <meshPhysicalMaterial color="#7c3aed" metalness={0.38} roughness={0.2} clearcoat={1} />
         </RoundedBox>
@@ -190,7 +195,7 @@ export function RecurringPod3D({ hovered = false, scrollRotation, scale = 1 }: O
 /** 05: Retro-Futuristic Silver Analytics Monitor with 3D Bar Graph */
 export function AnalyticsMonitor3D({ hovered = false, scrollRotation, scale = 1 }: ObjectProps) {
   const ref = useRef<THREE.Group>(null);
-  useInteractiveSpin(ref, hovered, 0.28, scrollRotation);
+  useInteractiveSpin(ref, hovered, 0.28, scale, scrollRotation);
 
   const bars = [
     { h: 0.45, c: '#2457db', x: -0.52 },
@@ -201,7 +206,7 @@ export function AnalyticsMonitor3D({ hovered = false, scrollRotation, scale = 1 
 
   return (
     <Float speed={1.8} rotationIntensity={0.2} floatIntensity={0.3}>
-      <group ref={ref} scale={scale}>
+      <group ref={ref}>
         <RoundedBox args={[2.25, 1.85, 0.9]} radius={0.2} smoothness={4}>
           <meshStandardMaterial color="#d8dee9" metalness={0.65} roughness={0.24} />
         </RoundedBox>
@@ -226,7 +231,7 @@ export function AnalyticsMonitor3D({ hovered = false, scrollRotation, scale = 1 
 export function PrivacySlate3D({ hovered = false, scrollRotation, scale = 1 }: ObjectProps) {
   const ref = useRef<THREE.Group>(null);
   const orbRef = useRef<THREE.Mesh>(null);
-  useInteractiveSpin(ref, hovered, 0.3, scrollRotation);
+  useInteractiveSpin(ref, hovered, 0.3, scale, scrollRotation);
 
   useFrame((state) => {
     if (orbRef.current) {
@@ -236,7 +241,7 @@ export function PrivacySlate3D({ hovered = false, scrollRotation, scale = 1 }: O
 
   return (
     <Float speed={2} rotationIntensity={0.24} floatIntensity={0.32}>
-      <group ref={ref} scale={scale}>
+      <group ref={ref}>
         {/* Brushed gold armored bezel */}
         <RoundedBox args={[2.35, 1.8, 0.34]} radius={0.2} smoothness={5}>
           <meshStandardMaterial color="#eab308" metalness={0.92} roughness={0.18} />
@@ -265,6 +270,9 @@ export function PrivacySlate3D({ hovered = false, scrollRotation, scale = 1 }: O
 /** Footer 3D Emblem: Chrome Torus Knot + Floating Golden Sphere */
 export function FooterEmblem3D() {
   const ref = useRef<THREE.Group>(null);
+  const viewport = useThree((s) => s.viewport);
+  const fit = Math.min(1, (viewport.width * 0.78) / 2.6, (viewport.height * 0.78) / 2.4);
+
   useFrame((state, delta) => {
     if (!ref.current) return;
     ref.current.rotation.y += delta * 0.7;
@@ -273,7 +281,7 @@ export function FooterEmblem3D() {
 
   return (
     <Float speed={2.2} rotationIntensity={0.3} floatIntensity={0.25}>
-      <group ref={ref}>
+      <group ref={ref} scale={fit}>
         <mesh>
           <torusKnotGeometry args={[0.72, 0.24, 128, 24]} />
           <meshStandardMaterial color="#e5e9f2" metalness={0.98} roughness={0.08} />

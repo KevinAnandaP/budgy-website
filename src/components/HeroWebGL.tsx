@@ -27,6 +27,7 @@ export function HeroWebGL() {
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch') return;
     const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
     pointerRef.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -46,7 +47,7 @@ export function HeroWebGL() {
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#ffd600] text-[#0a0b0e]"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#ffd600] text-[#0a0b0e]"
     >
       {/* Minimal Buttermax-style floating header */}
       <header className="relative z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8">
@@ -126,7 +127,7 @@ export function HeroWebGL() {
               type="button"
               onClick={() => setScreenIndex(idx)}
               aria-pressed={screenIndex === idx}
-              className={`min-h-[36px] rounded-full px-3.5 text-xs font-bold transition-colors ${
+              className={`min-h-[44px] rounded-full px-4 text-xs font-bold transition-colors ${
                 screenIndex === idx
                   ? 'bg-[#0a0b0e] text-[#ffd600]'
                   : 'border border-[#0a0b0e]/35 text-[#0a0b0e] hover:border-[#0a0b0e]'

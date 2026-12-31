@@ -82,8 +82,8 @@ export function VideoBanner() {
         </p>
       </div>
 
-      {/* Bottom controls (R-39 pause/mute accessibility) */}
-      <div className="absolute inset-x-0 bottom-5 z-10 mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8">
+      {/* Bottom controls (R-39 pause/mute accessibility, z-20 stays above shared WebGL canvas) */}
+      <div className="absolute inset-x-0 bottom-5 z-20 mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8">
         <span className="text-xs font-bold uppercase tracking-[0.14em] text-white/80">
           Budgy Launch Reel · 60 fps
         </span>
