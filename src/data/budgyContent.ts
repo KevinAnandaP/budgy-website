@@ -55,7 +55,7 @@ export const FEATURE_MODULES: FeatureModule[] = [
     title: 'Thumb-First Quick Entry',
     shortTitle: 'Quick Entry',
     summary: 'Fixed numeric keypad with instant mode switching, split bills, templates, and auto-hide when typing notes.',
-    accentBg: '#16A34A',
+    accentBg: '#15803d',
     accentFg: '#FFFFFF',
     accentTag: 'INPUT',
     highlights: [
@@ -82,7 +82,7 @@ export const FEATURE_MODULES: FeatureModule[] = [
     title: 'Budgets & Rollover',
     shortTitle: 'Budgets',
     summary: 'Monthly category limits with optional rollover of unused funds and one-screen Bulk Budget editing.',
-    accentBg: '#D97706',
+    accentBg: '#b45309',
     accentFg: '#FFFFFF',
     accentTag: 'BUDGETING',
     highlights: [

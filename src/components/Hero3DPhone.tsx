@@ -198,7 +198,7 @@ export function Hero3DPhone() {
               {loggedFlash && (
                 <div
                   role="status"
-                  className="bg-[#16a34a] px-3 py-1.5 text-center text-xs font-semibold text-white"
+                  className="bg-[#15803d] px-3 py-1.5 text-center text-xs font-semibold text-white"
                 >
                   {loggedFlash}
                 </div>
