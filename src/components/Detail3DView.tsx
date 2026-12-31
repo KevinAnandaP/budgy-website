@@ -90,7 +90,7 @@ export function Detail3DView({ module, onClose, onNavigate }: Detail3DViewProps)
       </div>
 
       {/* Full-bleed Buttermax case-study hero: giant uppercase text behind scroll-rotating 3D WebGL model */}
-      <div className="relative flex min-h-[78vh] flex-col items-center justify-center overflow-hidden px-4 py-8">
+      <div className="relative flex min-h-[72dvh] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[78dvh]">
         <h2
           id="detail-3d-heading"
           className="pointer-events-none select-none text-center text-[15vw] font-black uppercase leading-[0.88] tracking-[-0.06em] text-white sm:text-[12vw]"
@@ -107,7 +107,7 @@ export function Detail3DView({ module, onClose, onNavigate }: Detail3DViewProps)
           </Canvas>
         </div>
 
-        <p className="relative z-20 mt-48 text-xs font-bold uppercase tracking-[0.16em] text-white/85 sm:mt-64">
+        <p className="pointer-events-none absolute inset-x-0 bottom-5 z-20 text-center text-[11px] font-bold uppercase tracking-[0.16em] text-white/90 sm:text-xs">
           Scroll to rotate object &amp; read specs
         </p>
       </div>

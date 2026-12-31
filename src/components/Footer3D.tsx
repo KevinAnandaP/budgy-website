@@ -63,11 +63,11 @@ export function Footer3D() {
           {infoTab === 'specs' && (
             <dl className="grid grid-cols-1 gap-x-10 divide-y divide-white/10 sm:grid-cols-2">
               {LOCAL_STORAGE_SPECS.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-4 py-4">
+                <div key={row.label} className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-center sm:gap-4">
                   <dt className="text-xs font-semibold uppercase tracking-wide text-[#98a0b2]">
                     {row.label}
                   </dt>
-                  <dd className="text-right text-sm font-bold text-white">{row.value}</dd>
+                  <dd className="text-sm font-bold text-white sm:text-right">{row.value}</dd>
                 </div>
               ))}
             </dl>
@@ -140,11 +140,11 @@ export function Footer3D() {
       <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24">
         <div className="flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
           <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-            <span className="text-[14vw] font-black uppercase leading-[0.86] tracking-[-0.06em] text-[#ffd600] sm:text-[9.5vw]">
+            <span className="text-[12vw] font-black uppercase leading-[0.86] tracking-[-0.06em] text-[#ffd600] sm:text-[9.5vw]">
               GET
             </span>
 
-            <div className="h-24 w-24 sm:h-36 sm:w-36" aria-hidden="true">
+            <div className="h-16 w-16 sm:h-36 sm:w-36" aria-hidden="true">
               <View className="h-full w-full">
                 <PerspectiveCamera makeDefault position={[0, 0, 4.2]} fov={40} />
                 <StudioRig accentColor="#ffd600" />
@@ -152,7 +152,7 @@ export function Footer3D() {
               </View>
             </div>
 
-            <span className="text-[14vw] font-black uppercase leading-[0.86] tracking-[-0.06em] text-white sm:text-[9.5vw]">
+            <span className="text-[12vw] font-black uppercase leading-[0.86] tracking-[-0.06em] text-white sm:text-[9.5vw]">
               BUDGY
             </span>
           </div>

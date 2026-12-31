@@ -20,9 +20,16 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const wipeTimersRef = useRef<number[]>([]);
   const [activeFeature, setActiveFeature] = useState<FeatureModule | null>(null);
   const [wipeColor, setWipeColor] = useState('#2457db');
   const [wiping, setWiping] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   // Butter-smooth inertial scroll synced with GSAP ScrollTrigger (disabled under prefers-reduced-motion)
   useEffect(() => {
@@ -60,15 +67,18 @@ export default function App() {
   }, [activeFeature]);
 
   const openFeatureWithZigzag = (mod: FeatureModule) => {
+    if (wiping) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       setActiveFeature(mod);
       return;
     }
+    wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
     setWipeColor(mod.accentBg);
     setWiping(true);
-    window.setTimeout(() => setActiveFeature(mod), 280);
-    window.setTimeout(() => setWiping(false), 760);
+    const t1 = window.setTimeout(() => setActiveFeature(mod), 280);
+    const t2 = window.setTimeout(() => setWiping(false), 760);
+    wipeTimersRef.current = [t1, t2];
   };
 
   return (
@@ -82,9 +92,10 @@ export default function App() {
 
       <Footer3D />
 
-      {/* Single shared WebGL Canvas rendering every Drei <View> across Hero, Statement, Showcase, and Footer */}
+      {/* Single shared WebGL Canvas — pauses GPU frameloop while full-screen Detail3DView is open */}
       <WebGLErrorBoundary>
         <Canvas
+          frameloop={activeFeature ? 'never' : 'always'}
           eventSource={rootRef as React.RefObject<HTMLElement>}
           dpr={[1, 2]}
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}

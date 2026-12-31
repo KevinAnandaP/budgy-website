@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 
 interface BudgyHandheld3DProps {
@@ -166,6 +166,10 @@ export function BudgyHandheld3D({
   const groupRef = useRef<THREE.Group>(null);
   const dialRef = useRef<THREE.Mesh>(null);
   const ledRef = useRef<THREE.MeshStandardMaterial>(null);
+  const viewport = useThree((s) => s.viewport);
+
+  // Mathematically keep the 3.15x3.65 handheld inside any portrait/landscape viewport without clipping
+  const responsiveScale = Math.min(1, (viewport.width * 0.78) / 3.4, (viewport.height * 0.76) / 3.9);
 
   const { canvas, texture } = useMemo(() => {
     const c = document.createElement('canvas');
@@ -179,6 +183,7 @@ export function BudgyHandheld3D({
 
   useEffect(() => {
     return () => {
+      document.body.style.cursor = 'auto';
       texture.dispose();
     };
   }, [texture]);
@@ -214,6 +219,7 @@ export function BudgyHandheld3D({
   return (
     <group
       ref={groupRef}
+      scale={responsiveScale}
       onClick={(e) => {
         e.stopPropagation();
         onInteract();
