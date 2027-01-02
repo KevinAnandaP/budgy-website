@@ -170,8 +170,8 @@ export function BudgyHandheld3D({
   const lastScreenRef = useRef(-1);
   const viewport = useThree((s) => s.viewport);
 
-  // Keep the 3.15x3.65 handheld comfortably inside any viewport even at max pointer tilt
-  const responsiveScale = Math.min(0.9, (viewport.width * 0.72) / 3.4, (viewport.height * 0.74) / 3.9);
+  // Fit comfortably inside the dedicated View slot with margin for pointer tilt
+  const responsiveScale = Math.min(1, (viewport.width * 0.84) / 3.4, (viewport.height * 0.84) / 3.9);
 
   const { canvas, texture } = useMemo(() => {
     const c = document.createElement('canvas');
