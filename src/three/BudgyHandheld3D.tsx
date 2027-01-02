@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
@@ -8,11 +8,25 @@ interface BudgyHandheld3DProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   scrollProgressRef: React.MutableRefObject<number>;
   onInteract: () => void;
+  introProgressRef?: React.MutableRefObject<number>;
 }
 
-function drawBudgyScreen(ctx: CanvasRenderingContext2D, screenIndex: number, t: number) {
+function drawBudgyScreen(
+  ctx: CanvasRenderingContext2D,
+  screenIndex: number,
+  t: number,
+  intro = 1
+) {
   const w = ctx.canvas.width;
   const h = ctx.canvas.height;
+  const boot = THREE.MathUtils.clamp((intro - 0.25) / 0.6, 0, 1);
+
+  if (boot <= 0) {
+    // Powered-off obsidian OLED panel before boot sweep begins
+    ctx.fillStyle = '#06080d';
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
 
   // Base OLED screen background
   ctx.fillStyle = '#090b10';
@@ -155,19 +169,57 @@ function drawBudgyScreen(ctx: CanvasRenderingContext2D, screenIndex: number, t: 
     ctx.fillText('Burn: Rp 67rb/day', 244, 256);
     ctx.fillText('Rollover active', 244, 282);
   }
+
+  // OLED boot reveal (intro 0.25..0.85): luminance ramp + sky-blue scanline sweep; full crisp brightness by >= 0.85
+  if (boot < 1) {
+    ctx.save();
+    const easeBoot = 1 - Math.pow(1 - boot, 2);
+    const scanY = boot * h;
+
+    ctx.fillStyle = `rgba(6, 8, 13, ${(1 - easeBoot) * 0.88})`;
+    ctx.fillRect(0, 0, w, h);
+
+    if (scanY < h) {
+      ctx.fillStyle = `rgba(6, 8, 13, ${(1 - boot) * 0.72})`;
+      ctx.fillRect(0, scanY, w, h - scanY);
+    }
+
+    ctx.fillStyle = `rgba(6, 8, 13, ${(1 - boot) * 0.2})`;
+    for (let y = 0; y < h; y += 6) {
+      ctx.fillRect(0, y, w, 2);
+    }
+
+    const beamAlpha = Math.sin(boot * Math.PI) * 0.75;
+    if (beamAlpha > 0.01) {
+      const beamGrad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 12);
+      beamGrad.addColorStop(0, 'rgba(96, 165, 250, 0)');
+      beamGrad.addColorStop(0.65, `rgba(96, 165, 250, ${beamAlpha})`);
+      beamGrad.addColorStop(1, 'rgba(96, 165, 250, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(0, scanY - 22, w, 34);
+
+      ctx.fillStyle = `rgba(191, 219, 254, ${Math.min(1, beamAlpha * 1.25)})`;
+      ctx.fillRect(0, scanY - 1, w, 2);
+    }
+    ctx.restore();
+  }
 }
 
 export function BudgyHandheld3D({
   screenIndex,
   pointerRef,
   scrollProgressRef,
-  onInteract
+  onInteract,
+  introProgressRef
 }: BudgyHandheld3DProps) {
   const groupRef = useRef<THREE.Group>(null);
   const dialRef = useRef<THREE.Mesh>(null);
   const ledRef = useRef<THREE.MeshStandardMaterial>(null);
   const lastDrawRef = useRef(-1);
   const lastScreenRef = useRef(-1);
+  const lastIntroRef = useRef(-1);
+  const prevIntroRef = useRef(1);
+  const hoveredRef = useRef(false);
   const viewport = useThree((s) => s.viewport);
 
   // Fit comfortably inside the dedicated View slot with margin for pointer tilt
@@ -183,8 +235,34 @@ export function BudgyHandheld3D({
     return { canvas: c, texture: tex };
   }, []);
 
+  // Synchronously match initial visibility and pose before first paint so the handheld never flashes prior to Beat 3
+  useLayoutEffect(() => {
+    const group = groupRef.current;
+    const intro = THREE.MathUtils.clamp(introProgressRef?.current ?? 1, 0, 1);
+    prevIntroRef.current = intro;
+
+    if (group) {
+      group.visible = intro > 0.01;
+      group.scale.setScalar(THREE.MathUtils.lerp(responsiveScale * 0.48, responsiveScale, intro));
+      if (intro < 0.99) {
+        const inv = 1 - intro;
+        group.position.y = inv * -4.2;
+        group.rotation.y = inv * (-Math.PI * 1.15);
+        group.rotation.x = inv * 0.45;
+      }
+    }
+
+    if (ledRef.current) {
+      ledRef.current.emissiveIntensity = 1.4 * THREE.MathUtils.smoothstep(intro, 0.2, 0.85);
+    }
+  }, [introProgressRef, responsiveScale]);
+
   useEffect(() => {
+    lastDrawRef.current = -1;
+    lastScreenRef.current = -1;
+    lastIntroRef.current = -1;
     return () => {
+      hoveredRef.current = false;
       document.body.style.cursor = 'auto';
       texture.dispose();
     };
@@ -192,50 +270,97 @@ export function BudgyHandheld3D({
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    // Redraw OLED immediately on tab switch, otherwise throttle to ~15fps to reduce CPU/GPU uploads
-    if (lastScreenRef.current !== screenIndex || t - lastDrawRef.current >= 0.066) {
+    const intro = THREE.MathUtils.clamp(introProgressRef?.current ?? 1, 0, 1);
+    const inv = 1 - intro;
+
+    if (intro < 0.95 && hoveredRef.current) {
+      hoveredRef.current = false;
+      document.body.style.cursor = 'auto';
+    }
+
+    // Redraw OLED on initial warm-up, tab switch, boot-reveal delta, or ~15fps steady throttle
+    const isInitialDraw = lastScreenRef.current === -1;
+    const screenChanged = lastScreenRef.current !== screenIndex;
+    const introChanged =
+      Math.abs(intro - lastIntroRef.current) > 0.02 ||
+      (intro >= 0.85 && lastIntroRef.current < 0.85);
+    const steadyRefresh = intro > 0.01 && t - lastDrawRef.current >= 0.066;
+
+    if (isInitialDraw || screenChanged || introChanged || steadyRefresh) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        drawBudgyScreen(ctx, screenIndex, t);
+        drawBudgyScreen(ctx, screenIndex, t, intro);
         texture.needsUpdate = true;
       }
       lastDrawRef.current = t;
       lastScreenRef.current = screenIndex;
+      lastIntroRef.current = intro;
     }
 
     if (groupRef.current) {
-      const targetRotY = pointerRef.current.x * 0.55 + Math.sin(t * 0.7) * 0.08;
-      const targetRotX = -pointerRef.current.y * 0.38 + scrollProgressRef.current * 0.55 + Math.cos(t * 0.55) * 0.05;
-      const targetY = Math.sin(t * 1.1) * 0.08 + scrollProgressRef.current * 0.35;
+      groupRef.current.visible = intro > 0.01;
 
-      const damp = 1 - Math.exp(-7 * delta);
-      groupRef.current.rotation.y += (targetRotY - groupRef.current.rotation.y) * damp;
-      groupRef.current.rotation.x += (targetRotX - groupRef.current.rotation.x) * damp;
-      groupRef.current.position.y += (targetY - groupRef.current.position.y) * damp;
+      const baseRotY = pointerRef.current.x * 0.55 + Math.sin(t * 0.7) * 0.08;
+      const baseRotX =
+        -pointerRef.current.y * 0.38 +
+        scrollProgressRef.current * 0.55 +
+        Math.cos(t * 0.55) * 0.05;
+      const baseY = Math.sin(t * 1.1) * 0.08 + scrollProgressRef.current * 0.35;
+
+      const targetRotY = baseRotY + inv * (-Math.PI * 1.15);
+      const targetRotX = baseRotX + inv * 0.45;
+      const targetY = baseY + inv * -4.2;
+      const targetScale = THREE.MathUtils.lerp(responsiveScale * 0.48, responsiveScale, intro);
+
+      // Preserve GSAP's exact timing during intro (or instant skip snap), then hand off to damped motion
+      const snappedToEnd = intro >= 0.99 && prevIntroRef.current < 0.95;
+
+      if (intro < 0.99 || snappedToEnd) {
+        groupRef.current.rotation.y = targetRotY;
+        groupRef.current.rotation.x = targetRotX;
+        groupRef.current.position.y = targetY;
+        groupRef.current.scale.setScalar(targetScale);
+      } else {
+        const damp = 1 - Math.exp(-7 * delta);
+        groupRef.current.rotation.y += (targetRotY - groupRef.current.rotation.y) * damp;
+        groupRef.current.rotation.x += (targetRotX - groupRef.current.rotation.x) * damp;
+        groupRef.current.position.y += (targetY - groupRef.current.position.y) * damp;
+        const nextScale =
+          groupRef.current.scale.x + (targetScale - groupRef.current.scale.x) * damp;
+        groupRef.current.scale.setScalar(nextScale);
+      }
     }
+
+    prevIntroRef.current = intro;
 
     if (dialRef.current) {
       dialRef.current.rotation.y = t * 0.65 + screenIndex * 1.4;
     }
 
     if (ledRef.current) {
-      ledRef.current.emissiveIntensity = 1.4 + Math.sin(t * 3.5) * 0.45;
+      const ledPower = THREE.MathUtils.smoothstep(intro, 0.2, 0.85);
+      ledRef.current.emissiveIntensity = (1.4 + Math.sin(t * 3.5) * 0.45) * ledPower;
     }
   });
 
   return (
     <group
       ref={groupRef}
-      scale={responsiveScale}
       onClick={(e) => {
+        if ((introProgressRef?.current ?? 1) < 0.95) return;
         e.stopPropagation();
         onInteract();
       }}
       onPointerOver={() => {
+        if ((introProgressRef?.current ?? 1) < 0.95) return;
+        hoveredRef.current = true;
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
-        document.body.style.cursor = 'auto';
+        if (hoveredRef.current) {
+          hoveredRef.current = false;
+          document.body.style.cursor = 'auto';
+        }
       }}
     >
       {/* Translucent frosted polycarbonate outer housing (no heavy transmission pass that clips inside View portals) */}
