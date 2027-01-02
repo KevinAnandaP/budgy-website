@@ -47,7 +47,7 @@ export function HeroWebGL() {
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#ffd600] text-[#0a0b0e]"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#2457db] text-white"
     >
       {/* Minimal Buttermax-style floating header */}
       <header className="relative z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8">
@@ -56,10 +56,10 @@ export function HeroWebGL() {
           aria-label="Budgy home"
           className="inline-flex h-11 w-11 items-center justify-center rounded-xl transition-transform hover:scale-105"
         >
-          <BudgyLogo size={36} variant="dark" />
+          <BudgyLogo size={36} variant="light" />
         </a>
 
-        <div className="hidden items-center gap-2 rounded-full border border-[#0a0b0e] px-5 py-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#0a0b0e] sm:inline-flex">
+        <div className="hidden items-center gap-2 rounded-full border border-white/60 px-5 py-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-white sm:inline-flex">
           <span>Budgy</span>
           <span aria-hidden="true">·</span>
           <span>{APP_VERSION}</span>
@@ -68,13 +68,13 @@ export function HeroWebGL() {
         <nav aria-label="Primary" className="flex items-center gap-2">
           <a
             href="#modules"
-            className="inline-flex min-h-[38px] items-center rounded-full border border-[#0a0b0e]/40 px-3.5 text-xs font-bold uppercase tracking-wide text-[#0a0b0e] transition-colors hover:bg-[#0a0b0e] hover:text-[#ffd600]"
+            className="inline-flex min-h-[38px] items-center rounded-full border border-white/45 px-3.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-[#2457db]"
           >
             Modules
           </a>
           <a
             href="#specs"
-            className="hidden min-h-[38px] items-center rounded-full border border-[#0a0b0e]/40 px-3.5 text-xs font-bold uppercase tracking-wide text-[#0a0b0e] transition-colors hover:bg-[#0a0b0e] hover:text-[#ffd600] sm:inline-flex"
+            className="hidden min-h-[38px] items-center rounded-full border border-white/45 px-3.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-[#2457db] sm:inline-flex"
           >
             Specs
           </a>
@@ -82,7 +82,7 @@ export function HeroWebGL() {
             href={APK_RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0a0b0e] px-4 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#2457db]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold uppercase tracking-wide text-[#0a0b0e] transition-colors hover:bg-[#0a0b0e] hover:text-white"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>APK</span>
@@ -92,14 +92,14 @@ export function HeroWebGL() {
 
       {/* Centerpiece: Oversized edge-to-edge "Budgy" behind live WebGL 3D Handheld */}
       <div className="relative flex flex-1 items-center justify-center px-4">
-        <h1 className="pointer-events-none select-none text-center text-[27vw] font-black leading-[0.86] tracking-[-0.06em] text-[#0a0b0e] sm:text-[23vw]">
+        <h1 className="pointer-events-none select-none text-center text-[27vw] font-black leading-[0.86] tracking-[-0.06em] text-white sm:text-[23vw]">
           Budgy
         </h1>
 
         {/* Shared-Canvas 3D View portal floating directly in front of the wordmark */}
         <View className="absolute inset-0 z-10 mx-auto h-full w-full max-w-[720px]">
           <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={38} />
-          <StudioRig accentColor="#2457db" />
+          <StudioRig accentColor="#60a5fa" />
           <BudgyHandheld3D
             screenIndex={screenIndex}
             pointerRef={pointerRef}
@@ -112,10 +112,10 @@ export function HeroWebGL() {
       {/* Minimal bottom editorial bar */}
       <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-wrap items-end justify-between gap-4 px-5 pb-6 sm:px-8 sm:pb-8">
         <div className="flex flex-col gap-0.5">
-          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0a0b0e]">
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-white">
             100% Offline Android Money Tracker
           </p>
-          <p className="text-xs font-medium text-[#0a0b0e]/75">
+          <p className="text-xs font-medium text-white/85">
             Signed release {APP_VERSION} ({APK_SIZE}) · Zero cloud servers
           </p>
         </div>
@@ -129,8 +129,8 @@ export function HeroWebGL() {
               aria-pressed={screenIndex === idx}
               className={`min-h-[44px] rounded-full px-4 text-xs font-bold transition-colors ${
                 screenIndex === idx
-                  ? 'bg-[#0a0b0e] text-[#ffd600]'
-                  : 'border border-[#0a0b0e]/35 text-[#0a0b0e] hover:border-[#0a0b0e]'
+                  ? 'bg-white text-[#2457db]'
+                  : 'border border-white/45 text-white hover:border-white'
               }`}
             >
               {label}

@@ -25,7 +25,7 @@ export function Footer3D() {
       <div className="mx-auto max-w-[1440px] border-b border-white/10 px-5 py-16 sm:px-8 sm:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#ffd600]">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#60a5fa]">
               Technical Index · {APP_VERSION}
             </p>
             <h2 className="mt-2 text-2xl font-black uppercase tracking-[-0.04em] text-white sm:text-4xl">
@@ -50,7 +50,7 @@ export function Footer3D() {
                 aria-selected={infoTab === key}
                 onClick={() => setInfoTab(key)}
                 className={`min-h-[38px] rounded-full px-4 text-xs font-bold uppercase tracking-wide transition-colors ${
-                  infoTab === key ? 'bg-[#ffd600] text-[#050608]' : 'text-white/75 hover:text-white'
+                  infoTab === key ? 'bg-[#60a5fa] text-[#050608]' : 'text-white/75 hover:text-white'
                 }`}
               >
                 {label}
@@ -118,7 +118,7 @@ export function Footer3D() {
                       <span className="text-sm font-bold text-white sm:text-base">{item.q}</span>
                       <ChevronDown
                         aria-hidden="true"
-                        className={`h-5 w-5 shrink-0 text-[#ffd600] transition-transform ${
+                        className={`h-5 w-5 shrink-0 text-[#60a5fa] transition-transform ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                       />
@@ -140,14 +140,14 @@ export function Footer3D() {
       <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24">
         <div className="flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
           <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-            <span className="text-[12vw] font-black uppercase leading-[0.86] tracking-[-0.06em] text-[#ffd600] sm:text-[9.5vw]">
+            <span className="text-[12vw] font-black uppercase leading-[0.86] tracking-[-0.06em] text-[#60a5fa] sm:text-[9.5vw]">
               GET
             </span>
 
             <div className="h-16 w-16 sm:h-36 sm:w-36" aria-hidden="true">
               <View className="h-full w-full">
                 <PerspectiveCamera makeDefault position={[0, 0, 4.2]} fov={40} />
-                <StudioRig accentColor="#ffd600" />
+                <StudioRig accentColor="#60a5fa" />
                 <FooterEmblem3D />
               </View>
             </div>
@@ -163,7 +163,7 @@ export function Footer3D() {
                 href={APK_RELEASE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#ffd600] px-6 text-xs font-extrabold uppercase tracking-wide text-[#050608] transition-colors hover:bg-white"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#60a5fa] px-6 text-xs font-extrabold uppercase tracking-wide text-[#050608] transition-colors hover:bg-white"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Download APK {APP_VERSION} ({APK_SIZE})</span>

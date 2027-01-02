@@ -147,7 +147,7 @@ export default function App() {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative min-h-screen bg-[#ffd600] text-[#0a0b0e]">
+    <div ref={rootRef} className="relative min-h-screen bg-[#2457db] text-white">
       <main>
         <HeroWebGL />
         <VideoBanner />

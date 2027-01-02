@@ -39,8 +39,8 @@ function drawBudgyScreen(ctx: CanvasRenderingContext2D, screenIndex: number, t: 
   // Top status bar
   ctx.fillStyle = 'rgba(255,255,255,0.65)';
   ctx.font = '600 18px Inter, sans-serif';
-  ctx.fillText('BUDGY v1.4.0', 26, 36);
-  ctx.fillStyle = '#ffd600';
+  ctx.fillText('BUDGY v1.4.1', 26, 36);
+  ctx.fillStyle = '#60a5fa';
   ctx.fillText('OFFLINE', w - 108, 36);
 
   if (screenIndex === 0) {
@@ -106,7 +106,7 @@ function drawBudgyScreen(ctx: CanvasRenderingContext2D, screenIndex: number, t: 
     });
 
     // Save bar
-    ctx.fillStyle = '#ffd600';
+    ctx.fillStyle = '#60a5fa';
     ctx.fillRect(26, 236, w - 52, 46);
     ctx.fillStyle = '#111318';
     ctx.font = '800 20px Inter, sans-serif';
@@ -126,7 +126,7 @@ function drawBudgyScreen(ctx: CanvasRenderingContext2D, screenIndex: number, t: 
     const r = 74;
     const segs = [
       { a: 0.42, c: '#2457db' },
-      { a: 0.28, c: '#ffd600' },
+      { a: 0.28, c: '#60a5fa' },
       { a: 0.18, c: '#22c55e' },
       { a: 0.12, c: '#f05252' }
     ];
@@ -293,14 +293,14 @@ export function BudgyHandheld3D({
         <meshStandardMaterial color="#2457db" metalness={0.4} roughness={0.3} />
       </mesh>
 
-      {/* Right tactile colored action buttons (Cobalt + Yellow + Red) */}
+      {/* Right tactile colored action buttons (Cobalt + Sky Blue + Red) */}
       <mesh position={[0.78, -0.76, 0.31]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.16, 0.17, 0.12, 24]} />
         <meshStandardMaterial color="#2457db" metalness={0.25} roughness={0.22} />
       </mesh>
       <mesh position={[1.02, -1.06, 0.31]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.15, 0.16, 0.12, 24]} />
-        <meshStandardMaterial color="#ffd600" metalness={0.2} roughness={0.24} />
+        <meshStandardMaterial color="#60a5fa" metalness={0.2} roughness={0.24} />
       </mesh>
       <mesh position={[0.62, -1.16, 0.31]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.12, 0.13, 0.1, 24]} />
