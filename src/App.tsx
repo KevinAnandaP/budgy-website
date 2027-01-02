@@ -19,6 +19,7 @@ import {
   getModulePath,
   resolveModuleFromPath
 } from './utils/moduleRoute';
+import { shouldPlayHeroIntro } from './utils/introGuard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,8 +31,23 @@ export default function App() {
   const [activeFeature, setActiveFeature] = useState<FeatureModule | null>(() =>
     resolveModuleFromPath(window.location.pathname)
   );
+  const [introActive, setIntroActive] = useState<boolean>(() => {
+    const pathname = window.location.pathname;
+    if (resolveModuleFromPath(pathname) !== null) return false;
+    return shouldPlayHeroIntro({
+      pathname,
+      scrollY: window.scrollY,
+      prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    });
+  });
   const [wipeColor, setWipeColor] = useState('#2457db');
   const [wiping, setWiping] = useState(false);
+
+  const effectiveIntroActive = introActive && activeFeature === null;
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroActive(false);
+  }, []);
 
   useEffect(() => {
     // Normalize unknown non-root paths back to '/' while preserving hash anchors
@@ -43,7 +59,11 @@ export default function App() {
       closingRef.current = false;
       wipeTimersRef.current.forEach((id) => window.clearTimeout(id));
       setWiping(false);
-      setActiveFeature(resolveModuleFromPath(window.location.pathname));
+      const nextFeature = resolveModuleFromPath(window.location.pathname);
+      setActiveFeature(nextFeature);
+      if (nextFeature !== null) {
+        setIntroActive(false);
+      }
     };
 
     window.addEventListener('popstate', onPopState);
@@ -83,14 +103,14 @@ export default function App() {
     };
   }, []);
 
-  // Pause Lenis while full-screen detail view is open so modal scrolls independently
+  // Pause Lenis while full-screen detail view is open or the 3s hero intro is active
   useEffect(() => {
-    if (activeFeature) {
+    if (Boolean(activeFeature) || effectiveIntroActive) {
       lenisRef.current?.stop();
     } else {
       lenisRef.current?.start();
     }
-  }, [activeFeature]);
+  }, [activeFeature, effectiveIntroActive]);
 
   const openFeatureWithZigzag = useCallback(
     (mod: FeatureModule) => {
@@ -149,7 +169,10 @@ export default function App() {
   return (
     <div ref={rootRef} className="relative min-h-screen bg-[#2457db] text-white">
       <main>
-        <HeroWebGL />
+        <HeroWebGL
+          playIntro={effectiveIntroActive}
+          onIntroComplete={handleIntroComplete}
+        />
         <VideoBanner />
         <Statement3D />
         <ShowcaseGrid3D onSelectFeature={openFeatureWithZigzag} />
