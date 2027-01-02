@@ -15,7 +15,7 @@ export function ZigzagTransition({ active, accentColor }: ZigzagTransitionProps)
   const bands = [
     { color: accentColor, delay: 0 },
     { color: '#ef4444', delay: 0.05 },
-    { color: '#ffd600', delay: 0.1 },
+    { color: '#60a5fa', delay: 0.1 },
     { color: '#2457db', delay: 0.14 }
   ];
 

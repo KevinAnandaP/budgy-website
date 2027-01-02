@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.4.0';
+export const APP_VERSION = 'v1.4.1';
 export const APK_SIZE = '26.5 MB';
 export const APK_RELEASE_URL = 'https://github.com/KevinAnandaP/budgy-website/releases/latest';
 export const REPO_URL = 'https://github.com/KevinAnandaP/budgy-website';
@@ -135,15 +135,15 @@ export const FEATURE_MODULES: FeatureModule[] = [
     code: '05',
     title: 'Analytics & Deep History',
     shortTitle: 'Analytics',
-    summary: 'Daily burn rate, month-over-month comparison, spending heatmap, end-of-month forecast, and multi-chip History filters.',
+    summary: 'Custom date burn rate (A to B), month-over-month comparison, spending heatmap, end-of-month forecast, and multi-chip History filters.',
     accentBg: '#DC2626',
     accentFg: '#FFFFFF',
     accentTag: 'INSIGHTS',
     highlights: [
       'Filter History by Type, Wallet, Category, #tags, and date range (By Month, All Time, or Custom Range).',
-      'Export only your current filtered History results straight to CSV.',
-      'Inspect daily burn rate, category MoM percentage deltas, and projected month-end balance.',
-      'Tap any category in the Analytics breakdown to open its transactions in History.'
+      'Compute daily burn rate for This Month, Last 7d, Last 30d, or any Custom Range (A to B) with prorated budget and Safe / Day limit.',
+      'Inspect equal-window comparison deltas, category MoM percentage changes, and projected month-end balance.',
+      'Export filtered History rows to CSV or tap any category in Analytics to jump to its transactions.'
     ],
     screenPreview: {
       header: 'Analytics & Forecast',
@@ -198,6 +198,16 @@ export const LOCAL_STORAGE_SPECS = [
 ];
 
 export const CHANGELOG_ENTRIES = [
+  {
+    version: 'v1.4.1',
+    date: '2 Jan 2027',
+    title: 'Custom date burn rate & equal-window comparisons',
+    items: [
+      'Added This Month, Last 7d, Last 30d, and Custom Range (A to B) date picker to Daily Burn Rate in Analytics.',
+      'Added Total Spend, Safe / Day limit (or Projected total), and comparison against an equal-length previous window.',
+      'Added day-by-day budget proration across 28/29/30/31-day months for custom salary cycles.'
+    ]
+  },
   {
     version: 'v1.4.0',
     date: '31 Dec 2026',
@@ -273,7 +283,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How do I install the signed Android APK?',
-    a: 'Download the signed v1.4.0 APK (26.5 MB) from the GitHub Releases page, open the file on your Android device, and allow installs from your browser or file manager if prompted.'
+    a: 'Download the signed v1.4.1 APK (26.5 MB) from the GitHub Releases page, open the file on your Android device, and allow installs from your browser or file manager if prompted.'
   },
   {
     q: 'Which Android devices are supported?',

@@ -40,17 +40,17 @@ export function Statement3D() {
     <section
       ref={sectionRef}
       aria-label="What Budgy is"
-      className="relative overflow-hidden bg-[#ffd600] pb-6 pt-20 text-[#0a0b0e] sm:pt-28"
+      className="relative overflow-hidden bg-[#2457db] pb-6 pt-20 text-white sm:pt-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-3">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0a0b0e]">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/90">
               What Budgy Is
             </p>
           </div>
           <div className="lg:col-span-9">
-            <h2 className="text-3xl font-black uppercase leading-[1.02] tracking-[-0.04em] text-[#0a0b0e] sm:text-5xl lg:text-[4rem]">
+            <h2 className="text-3xl font-black uppercase leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl lg:text-[4rem]">
               Budgy is an offline Android ledger built on speed, honest balances, and zero cloud dependency.
             </h2>
           </div>

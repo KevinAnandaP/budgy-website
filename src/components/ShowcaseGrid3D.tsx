@@ -17,27 +17,27 @@ export function ShowcaseGrid3D({ onSelectFeature }: ShowcaseGrid3DProps) {
     <section
       id="modules"
       aria-label="Interactive 3D feature modules"
-      className="relative overflow-hidden bg-[#ffd600] pb-24 pt-12 text-[#0a0b0e] sm:pb-36 sm:pt-16"
+      className="relative overflow-hidden bg-[#2457db] pb-24 pt-12 text-white sm:pb-36 sm:pt-16"
     >
-      {/* Oversized colorful display typography peeking behind the floating 3D objects (Buttermax signature) */}
+      {/* Oversized tonal display typography peeking behind the floating 3D objects */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 flex flex-col justify-around overflow-hidden opacity-20"
       >
-        <p className="whitespace-nowrap text-[16vw] font-black uppercase leading-none tracking-[-0.06em] text-[#2457db]">
+        <p className="whitespace-nowrap text-[16vw] font-black uppercase leading-none tracking-[-0.06em] text-[#93c5fd]">
           WALLETS · KEYPAD · LEDGER
         </p>
-        <p className="whitespace-nowrap text-right text-[16vw] font-black uppercase leading-none tracking-[-0.06em] text-[#dc2626]">
+        <p className="whitespace-nowrap text-right text-[16vw] font-black uppercase leading-none tracking-[-0.06em] text-[#dbeafe]">
           BUDGETS · OCR · OFFLINE
         </p>
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="mb-8 flex items-end justify-between border-b border-[#0a0b0e]/20 pb-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0a0b0e]">
+        <div className="mb-8 flex items-end justify-between border-b border-white/25 pb-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-white">
             Selected Modules (06) · Click any 3D object to inspect
           </p>
-          <span className="hidden text-xs font-bold text-[#0a0b0e]/75 sm:inline">
+          <span className="hidden text-xs font-bold text-white/85 sm:inline">
             Real-time WebGL · Hover to spin
           </span>
         </div>
@@ -70,17 +70,17 @@ export function ShowcaseGrid3D({ onSelectFeature }: ShowcaseGrid3DProps) {
                   </View>
                 </div>
 
-                {/* Minimal Buttermax caption directly under floating 3D object */}
-                <div className="mt-2 flex w-full max-w-[260px] items-center justify-between border-t border-[#0a0b0e]/25 pt-2.5">
+                {/* Minimal caption directly under floating 3D object */}
+                <div className="mt-2 flex w-full max-w-[260px] items-center justify-between border-t border-white/30 pt-2.5">
                   <div>
-                    <p className="text-sm font-extrabold tracking-[-0.02em] text-[#0a0b0e]">
+                    <p className="text-sm font-extrabold tracking-[-0.02em] text-white">
                       {mod.shortTitle}
                     </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0a0b0e]/70">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">
                       {mod.code} · {mod.accentTag}
                     </p>
                   </div>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#0a0b0e]/35 text-[#0a0b0e] transition-colors group-hover:bg-[#0a0b0e] group-hover:text-[#ffd600]">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/40 text-white transition-colors group-hover:bg-white group-hover:text-[#2457db]">
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>

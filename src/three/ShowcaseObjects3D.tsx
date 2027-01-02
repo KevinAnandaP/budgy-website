@@ -44,13 +44,13 @@ export function WalletVault3D({ hovered = false, scrollRotation, scale = 1 }: Ob
   return (
     <Float speed={2} rotationIntensity={0.25} floatIntensity={0.35}>
       <group ref={ref}>
-        {/* Main glossy cobalt wallet shell */}
+        {/* Main glossy pearl-ice wallet shell for crisp contrast on cobalt background */}
         <RoundedBox args={[2.2, 1.5, 0.42]} radius={0.22} smoothness={5}>
-          <meshPhysicalMaterial color="#2457db" metalness={0.35} roughness={0.18} clearcoat={1} clearcoatRoughness={0.08} />
+          <meshPhysicalMaterial color="#eef4ff" metalness={0.45} roughness={0.16} clearcoat={1} clearcoatRoughness={0.08} />
         </RoundedBox>
         {/* Inner fanning credit/wallet cards */}
         <RoundedBox args={[1.85, 1.15, 0.08]} radius={0.1} position={[0, 0.42, -0.08]} rotation={[0, 0, 0.12]}>
-          <meshStandardMaterial color="#ffd600" metalness={0.7} roughness={0.22} />
+          <meshStandardMaterial color="#60a5fa" metalness={0.7} roughness={0.22} />
         </RoundedBox>
         <RoundedBox args={[1.85, 1.15, 0.08]} radius={0.1} position={[0.08, 0.56, -0.18]} rotation={[0, 0, -0.09]}>
           <meshStandardMaterial color="#22c55e" metalness={0.5} roughness={0.24} />
@@ -73,7 +73,7 @@ export function KeypadBlock3D({ hovered = false, scrollRotation, scale = 1 }: Ob
   const ref = useRef<THREE.Group>(null);
   useInteractiveSpin(ref, hovered, 0.3, scale, scrollRotation);
 
-  const keyColors = ['#2457db', '#ffffff', '#ffffff', '#ffffff', '#ffd600', '#ffffff', '#ffffff', '#ffffff', '#dc2626'];
+  const keyColors = ['#2457db', '#ffffff', '#ffffff', '#ffffff', '#60a5fa', '#ffffff', '#ffffff', '#ffffff', '#dc2626'];
   return (
     <Float speed={2.2} rotationIntensity={0.22} floatIntensity={0.3}>
       <group ref={ref}>
@@ -128,7 +128,7 @@ export function BudgetDisc3D({ hovered = false, scrollRotation, scale = 1 }: Obj
         {/* Outer translucent display frame — thick enough to enclose disc + torus cleanly */}
         <RoundedBox args={[2.2, 2.2, 0.5]} radius={0.2} smoothness={4}>
           <meshPhysicalMaterial
-            color="#fff4bf"
+            color="#93c5fd"
             transmission={0.62}
             transparent
             roughness={0.16}
@@ -177,7 +177,7 @@ export function RecurringPod3D({ hovered = false, scrollRotation, scale = 1 }: O
         </RoundedBox>
         <mesh ref={ringRef} position={[0, 0.52, 0.36]}>
           <torusGeometry args={[0.28, 0.075, 16, 36]} />
-          <meshStandardMaterial color="#ffd600" metalness={0.85} roughness={0.18} />
+          <meshStandardMaterial color="#60a5fa" metalness={0.85} roughness={0.18} />
         </mesh>
         <mesh position={[-0.36, -0.56, 0.32]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.22, 0.24, 0.14, 24]} />
@@ -199,7 +199,7 @@ export function AnalyticsMonitor3D({ hovered = false, scrollRotation, scale = 1 
 
   const bars = [
     { h: 0.45, c: '#2457db', x: -0.52 },
-    { h: 0.82, c: '#ffd600', x: -0.18 },
+    { h: 0.82, c: '#60a5fa', x: -0.18 },
     { h: 0.62, c: '#22c55e', x: 0.18 },
     { h: 0.98, c: '#f05252', x: 0.52 }
   ];
@@ -288,7 +288,7 @@ export function FooterEmblem3D() {
         </mesh>
         <mesh position={[0.92, -0.32, 0.35]}>
           <sphereGeometry args={[0.32, 28, 28]} />
-          <meshStandardMaterial color="#ffd600" metalness={0.55} roughness={0.18} />
+          <meshStandardMaterial color="#60a5fa" metalness={0.55} roughness={0.18} />
         </mesh>
       </group>
     </Float>

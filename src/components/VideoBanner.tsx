@@ -74,7 +74,7 @@ export function VideoBanner() {
         </p>
         <p
           aria-hidden="true"
-          className="hidden scale-x-[-1] text-right text-4xl font-black uppercase leading-none tracking-[-0.04em] text-[#ffd600]/45 blur-[0.8px] md:block"
+          className="hidden scale-x-[-1] text-right text-4xl font-black uppercase leading-none tracking-[-0.04em] text-[#60a5fa]/55 blur-[0.8px] md:block"
         >
           OFFLINE,
           <br />
