@@ -77,13 +77,14 @@ export function KeypadBlock3D({ hovered = false, scrollRotation, scale = 1 }: Ob
   return (
     <Float speed={2.2} rotationIntensity={0.22} floatIntensity={0.3}>
       <group ref={ref}>
-        <RoundedBox args={[2.1, 2.25, 0.44]} radius={0.2} smoothness={5}>
+        <RoundedBox args={[2.1, 2.25, 0.44]} radius={0.2} smoothness={4}>
           <meshPhysicalMaterial
             color="#e9effc"
-            transmission={0.65}
+            opacity={0.36}
             transparent
+            depthWrite={false}
             roughness={0.15}
-            thickness={0.55}
+            metalness={0.1}
             clearcoat={1}
           />
         </RoundedBox>
@@ -129,10 +130,11 @@ export function BudgetDisc3D({ hovered = false, scrollRotation, scale = 1 }: Obj
         <RoundedBox args={[2.2, 2.2, 0.5]} radius={0.2} smoothness={4}>
           <meshPhysicalMaterial
             color="#93c5fd"
-            transmission={0.62}
+            opacity={0.36}
             transparent
+            depthWrite={false}
             roughness={0.16}
-            thickness={0.6}
+            metalness={0.1}
             clearcoat={1}
           />
         </RoundedBox>

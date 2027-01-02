@@ -103,7 +103,7 @@ export function Detail3DView({ module, onClose, onNavigate }: Detail3DViewProps)
         {/* Real WebGL 3D Object rotating vertically as you scroll — pointer-events-none so mobile touch scrolls freely */}
         <div className="pointer-events-none absolute inset-0 z-10 mx-auto h-full w-full max-w-[640px]">
           <Canvas
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             gl={{ alpha: true, antialias: true }}
             style={{ pointerEvents: 'none', touchAction: 'pan-y' }}
           >

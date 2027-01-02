@@ -166,10 +166,12 @@ export function BudgyHandheld3D({
   const groupRef = useRef<THREE.Group>(null);
   const dialRef = useRef<THREE.Mesh>(null);
   const ledRef = useRef<THREE.MeshStandardMaterial>(null);
+  const lastDrawRef = useRef(-1);
+  const lastScreenRef = useRef(-1);
   const viewport = useThree((s) => s.viewport);
 
-  // Mathematically keep the 3.15x3.65 handheld inside any portrait/landscape viewport without clipping
-  const responsiveScale = Math.min(1, (viewport.width * 0.78) / 3.4, (viewport.height * 0.76) / 3.9);
+  // Keep the 3.15x3.65 handheld comfortably inside any viewport even at max pointer tilt
+  const responsiveScale = Math.min(0.9, (viewport.width * 0.72) / 3.4, (viewport.height * 0.74) / 3.9);
 
   const { canvas, texture } = useMemo(() => {
     const c = document.createElement('canvas');
@@ -190,10 +192,15 @@ export function BudgyHandheld3D({
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      drawBudgyScreen(ctx, screenIndex, t);
-      texture.needsUpdate = true;
+    // Redraw OLED immediately on tab switch, otherwise throttle to ~15fps to reduce CPU/GPU uploads
+    if (lastScreenRef.current !== screenIndex || t - lastDrawRef.current >= 0.066) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        drawBudgyScreen(ctx, screenIndex, t);
+        texture.needsUpdate = true;
+      }
+      lastDrawRef.current = t;
+      lastScreenRef.current = screenIndex;
     }
 
     if (groupRef.current) {
@@ -231,17 +238,15 @@ export function BudgyHandheld3D({
         document.body.style.cursor = 'auto';
       }}
     >
-      {/* Translucent frosted polycarbonate outer housing (Buttermax retro-futuristic hardware vibe) */}
-      <RoundedBox args={[3.15, 3.65, 0.52]} radius={0.28} smoothness={6}>
+      {/* Translucent frosted polycarbonate outer housing (no heavy transmission pass that clips inside View portals) */}
+      <RoundedBox args={[3.15, 3.65, 0.52]} radius={0.28} smoothness={5}>
         <meshPhysicalMaterial
           color="#eef3ff"
-          transmission={0.62}
-          opacity={1}
+          opacity={0.34}
           transparent
+          depthWrite={false}
           roughness={0.14}
-          metalness={0.08}
-          ior={1.48}
-          thickness={0.7}
+          metalness={0.12}
           clearcoat={1}
           clearcoatRoughness={0.08}
         />
@@ -288,7 +293,7 @@ export function BudgyHandheld3D({
         <cylinderGeometry args={[0.3, 0.33, 0.16, 28]} />
         <meshStandardMaterial color="#aeb7c7" metalness={0.94} roughness={0.16} />
       </mesh>
-      <mesh position={[0.02, -0.96, 0.41]}>
+      <mesh position={[0.02, -0.96, 0.41]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.14, 0.14, 0.03, 20]} />
         <meshStandardMaterial color="#2457db" metalness={0.4} roughness={0.3} />
       </mesh>
@@ -314,8 +319,8 @@ export function BudgyHandheld3D({
           <meshStandardMaterial color="#181c24" metalness={0.5} roughness={0.5} />
         </mesh>
       ))}
-      <mesh position={[-1.12, 1.48, 0.29]}>
-        <sphereGeometry args={[0.045, 16, 16]} />
+      <mesh position={[-1.16, 1.44, 0.305]}>
+        <sphereGeometry args={[0.042, 16, 16]} />
         <meshStandardMaterial ref={ledRef} color="#4ade80" emissive="#22c55e" emissiveIntensity={1.6} />
       </mesh>
     </group>
