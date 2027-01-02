@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PerspectiveCamera, View } from '@react-three/drei';
 import { Download } from 'lucide-react';
 import gsap from 'gsap';
@@ -19,25 +19,18 @@ export function HeroWebGL({ playIntro = false, onIntroComplete }: HeroWebGLProps
   const sectionRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const wordmarkRef = useRef<HTMLHeadingElement>(null);
-  const curtainRef = useRef<HTMLDivElement>(null);
+  const curtainPrimaryRef = useRef<HTMLDivElement>(null);
+  const curtainTrailRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const accentLineRef = useRef<HTMLDivElement>(null);
-  const skipBtnRef = useRef<HTMLButtonElement>(null);
+  const introTagRef = useRef<HTMLParagraphElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollProgressRef = useRef(0);
   const introProgressRef = useRef<number>(playIntro ? 0 : 1);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const completedRef = useRef(false);
   const onIntroCompleteRef = useRef(onIntroComplete);
   onIntroCompleteRef.current = onIntroComplete;
 
   const [screenIndex, setScreenIndex] = useState(0);
-
-  const skipIntro = useCallback(() => {
-    const tl = timelineRef.current;
-    if (tl && !completedRef.current) {
-      tl.progress(1);
-    }
-  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -54,24 +47,30 @@ export function HeroWebGL({ playIntro = false, onIntroComplete }: HeroWebGLProps
   useLayoutEffect(() => {
     if (!playIntro) {
       introProgressRef.current = 1;
-      timelineRef.current = null;
       return;
     }
 
     const sectionEl = sectionRef.current;
     const logoEl = logoRef.current;
     const wordEl = wordmarkRef.current;
-    const curtainEl = curtainRef.current;
+    const curtainPrimaryEl = curtainPrimaryRef.current;
+    const curtainTrailEl = curtainTrailRef.current;
+    const glowEl = glowRef.current;
     const accentLineEl = accentLineRef.current;
-    const skipBtnEl = skipBtnRef.current;
+    const introTagEl = introTagRef.current;
 
-    if (!sectionEl || !logoEl || !wordEl || !curtainEl) {
+    if (!sectionEl || !logoEl || !wordEl || !curtainPrimaryEl || !curtainTrailEl) {
       introProgressRef.current = 1;
       onIntroCompleteRef.current?.();
       return;
     }
 
-    completedRef.current = false;
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    let fontTimer = 0;
+    let ctx: gsap.Context | null = null;
+
     introProgressRef.current = 0;
 
     const letterEls = Array.from(
@@ -81,251 +80,345 @@ export function HeroWebGL({ playIntro = false, onIntroComplete }: HeroWebGLProps
       sectionEl.querySelectorAll<HTMLElement>('[data-intro-chrome]')
     );
 
-    // Measure natural Hero DOM positions before any intro transform is applied
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = window.innerHeight;
-    const logoRect = logoEl.getBoundingClientRect();
-    const wordRect = wordEl.getBoundingClientRect();
-
-    const baseLogoScale = 2.15;
-    const maxLogoScale = logoRect.width > 0 ? (vw * 0.4) / logoRect.width : baseLogoScale;
-    const logoTargetScale = Math.min(baseLogoScale, maxLogoScale);
-
-    const baseWordScale = vw >= 1024 ? 1.18 : 1.06;
-    const maxWordScale = wordRect.width > 0 ? (vw * 0.88) / wordRect.width : baseWordScale;
-    const wordTargetScale = Math.min(baseWordScale, maxWordScale);
-
-    const logoHalfH = (logoRect.height * logoTargetScale) / 2;
-    const wordHalfH = (wordRect.height * wordTargetScale) / 2;
-    const minGap = Math.max(20, vh * 0.035);
-    const rawLogoY = vh * 0.36;
-    const rawWordY = vh * 0.56;
-    const overlap = rawLogoY + logoHalfH + minGap - (rawWordY - wordHalfH);
-    const targetLogoY =
-      overlap > 0 ? Math.max(logoHalfH + 24, rawLogoY - overlap * 0.65) : rawLogoY;
-    const targetWordY = overlap > 0 ? rawWordY + overlap * 0.35 : rawWordY;
-
-    const logoDx = vw / 2 - (logoRect.left + logoRect.width / 2);
-    const logoDy = targetLogoY - (logoRect.top + logoRect.height / 2);
-    const wordDx = vw / 2 - (wordRect.left + wordRect.width / 2);
-    const wordDy = targetWordY - (wordRect.top + wordRect.height / 2);
-
-    const lineWidth = Math.min(
-      vw * 0.56,
-      Math.max(120, wordRect.width * wordTargetScale * 0.78)
-    );
-    const descenderClearance = Math.max(24, wordRect.height * wordTargetScale * 0.28);
-    const lineTop = targetWordY + wordHalfH + descenderClearance;
-
     const preventScroll = (e: Event) => {
       e.preventDefault();
     };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        skipIntro();
-      }
-    };
-
-    const detachListeners = () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('wheel', preventScroll);
-      window.removeEventListener('touchmove', preventScroll);
-    };
-
-    const finishIntro = () => {
-      if (completedRef.current) return;
-      completedRef.current = true;
-      detachListeners();
-      gsap.set([logoEl, wordEl, ...letterEls, ...chromeEls], {
-        clearProps: 'transform,opacity,transformOrigin'
-      });
-      introProgressRef.current = 1;
-      timelineRef.current = null;
-      onIntroCompleteRef.current?.();
-    };
-
-    window.addEventListener('keydown', onKeyDown);
     window.addEventListener('wheel', preventScroll, { passive: false });
     window.addEventListener('touchmove', preventScroll, { passive: false });
 
-    const ctx = gsap.context(() => {
-      // Initial Beat 1 state applied synchronously before first paint (zero flash)
-      gsap.set(curtainEl, { yPercent: 0 });
-      gsap.set(logoEl, {
-        x: logoDx,
-        y: logoDy,
-        scale: 0.4,
-        opacity: 0,
-        rotation: -14,
-        transformOrigin: 'center center'
-      });
-      gsap.set(wordEl, {
-        x: wordDx,
-        y: wordDy,
-        scale: wordTargetScale,
-        transformOrigin: 'center center'
-      });
-      gsap.set(letterEls, {
-        yPercent: 135,
-        rotateZ: 7,
-        opacity: 0
-      });
-      gsap.set(chromeEls, {
-        y: 18,
-        opacity: 0
-      });
-      if (accentLineEl) {
-        gsap.set(accentLineEl, {
-          top: lineTop,
-          left: (vw - lineWidth) / 2,
-          width: lineWidth,
-          scaleX: 0,
-          opacity: 1,
-          transformOrigin: 'left center'
+    // Lock every shared Hero element hidden BEFORE first paint so nothing flashes while fonts & WebGL settle
+    gsap.set([curtainPrimaryEl, curtainTrailEl], { yPercent: 0 });
+    gsap.set([logoEl, ...letterEls, ...chromeEls], { opacity: 0 });
+    if (glowEl) gsap.set(glowEl, { opacity: 0, scale: 0.45 });
+    if (accentLineEl) gsap.set(accentLineEl, { opacity: 0, scaleX: 0 });
+    if (introTagEl) gsap.set(introTagEl, { opacity: 0, y: 12 });
+
+    const startChoreography = () => {
+      if (cancelled) return;
+
+      // Measure real Hero positions AFTER Inter font & layout have settled (zero jump)
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      const logoRect = logoEl.getBoundingClientRect();
+      const wordRect = wordEl.getBoundingClientRect();
+
+      const baseLogoScale = vw >= 1024 ? 2.3 : 2.05;
+      const maxLogoScale = logoRect.width > 0 ? (vw * 0.36) / logoRect.width : baseLogoScale;
+      const logoPeakScale = Math.min(baseLogoScale, maxLogoScale);
+      const logoHoldScale = logoPeakScale * 0.82;
+
+      const baseWordScale = vw >= 1024 ? 1.18 : 1.05;
+      const maxWordScale = wordRect.width > 0 ? (vw * 0.86) / wordRect.width : baseWordScale;
+      const wordTargetScale = Math.min(baseWordScale, maxWordScale);
+
+      const logoHalfH = (logoRect.height * logoHoldScale) / 2;
+      const wordHalfH = (wordRect.height * wordTargetScale) / 2;
+      const minGap = Math.max(24, vh * 0.04);
+      const rawLogoY = vh * 0.35;
+      const rawWordY = vh * 0.54;
+      const overlap = rawLogoY + logoHalfH + minGap - (rawWordY - wordHalfH);
+      const targetLogoY =
+        overlap > 0 ? Math.max(logoHalfH + 24, rawLogoY - overlap * 0.65) : rawLogoY;
+      const targetWordY = overlap > 0 ? rawWordY + overlap * 0.35 : rawWordY;
+
+      const logoCenterX = logoRect.left + logoRect.width / 2;
+      const logoCenterY = logoRect.top + logoRect.height / 2;
+      const wordCenterX = wordRect.left + wordRect.width / 2;
+      const wordCenterY = wordRect.top + wordRect.height / 2;
+
+      const logoDx = vw / 2 - logoCenterX;
+      const logoStartDy = vh * 0.46 - logoCenterY;
+      const logoHoldDy = targetLogoY - logoCenterY;
+      const wordDx = vw / 2 - wordCenterX;
+      const wordDy = targetWordY - wordCenterY;
+
+      const lineWidth = Math.min(
+        vw * 0.62,
+        Math.max(150, wordRect.width * wordTargetScale * 0.84)
+      );
+      const descenderClearance = Math.max(26, wordRect.height * wordTargetScale * 0.3);
+      const lineTop = targetWordY + wordHalfH + descenderClearance;
+      const tagTop = lineTop + 18;
+
+      ctx = gsap.context(() => {
+        gsap.set(logoEl, {
+          x: logoDx,
+          y: logoStartDy,
+          scale: 0.25,
+          opacity: 0,
+          rotation: -26,
+          transformOrigin: 'center center'
         });
-      }
-      if (skipBtnEl) {
-        gsap.set(skipBtnEl, { opacity: 1, y: 0 });
-      }
+        gsap.set(wordEl, {
+          x: wordDx,
+          y: wordDy,
+          scale: wordTargetScale,
+          transformOrigin: 'center center',
+          perspective: 600
+        });
+        gsap.set(letterEls, {
+          yPercent: 140,
+          rotateX: -70,
+          scale: 0.84,
+          opacity: 0,
+          transformOrigin: '50% 100%'
+        });
+        gsap.set(chromeEls, {
+          y: 20,
+          scale: 0.96,
+          opacity: 0
+        });
+        if (accentLineEl) {
+          gsap.set(accentLineEl, {
+            top: lineTop,
+            left: (vw - lineWidth) / 2,
+            width: lineWidth,
+            scaleX: 0,
+            opacity: 1,
+            transformOrigin: 'center center'
+          });
+        }
+        if (introTagEl) {
+          gsap.set(introTagEl, {
+            top: tagTop,
+            opacity: 0,
+            y: 12,
+            letterSpacing: '0.32em'
+          });
+        }
 
-      const handheldProxy = { p: 0 };
-      const tl = gsap.timeline({ onComplete: finishIntro });
-      timelineRef.current = tl;
+        const handheldProxy = { p: 0 };
+        const tl = gsap.timeline({
+          onComplete: () => {
+            if (cancelled) return;
+            window.removeEventListener('wheel', preventScroll);
+            window.removeEventListener('touchmove', preventScroll);
+            gsap.set([logoEl, wordEl, ...letterEls, ...chromeEls], {
+              clearProps: 'transform,opacity,transformOrigin,perspective'
+            });
+            introProgressRef.current = 1;
+            onIntroCompleteRef.current?.();
+          }
+        });
 
-      // Beat 1 (0.00s - 0.95s): Stage Lock-In
-      tl.to(
-        logoEl,
-        {
-          scale: logoTargetScale,
-          opacity: 1,
-          rotation: 0,
-          duration: 0.58,
-          ease: 'back.out(1.7)'
-        },
-        0
-      );
+        // Beat 1 (0.00s - 1.05s): Kinetic Brand Lock-In on Dark Studio Stage
+        if (glowEl) {
+          tl.to(
+            glowEl,
+            {
+              scale: 1.12,
+              opacity: 0.62,
+              duration: 0.72,
+              ease: 'power2.out'
+            },
+            0
+          );
+        }
 
-      tl.to(
-        letterEls,
-        {
-          yPercent: 0,
-          rotateZ: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.055,
-          ease: 'power4.out'
-        },
-        0.22
-      );
-
-      if (accentLineEl) {
         tl.to(
-          accentLineEl,
+          logoEl,
           {
-            scaleX: 1,
-            duration: 0.2,
-            ease: 'power3.out'
+            scale: logoPeakScale,
+            opacity: 1,
+            rotation: 0,
+            duration: 0.48,
+            ease: 'back.out(1.75)'
           },
-          0.55
-        )
-          .set(accentLineEl, { transformOrigin: 'right center' }, 0.75)
-          .to(
+          0.02
+        ).to(
+          logoEl,
+          {
+            y: logoHoldDy,
+            scale: logoHoldScale,
+            duration: 0.38,
+            ease: 'power3.inOut'
+          },
+          0.38
+        );
+
+        if (accentLineEl) {
+          tl.to(
+            accentLineEl,
+            {
+              scaleX: 1,
+              duration: 0.32,
+              ease: 'expo.out'
+            },
+            0.34
+          );
+        }
+
+        tl.to(
+          letterEls,
+          {
+            yPercent: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.055,
+            ease: 'back.out(1.25)'
+          },
+          0.38
+        );
+
+        if (introTagEl) {
+          tl.to(
+            introTagEl,
+            {
+              opacity: 0.85,
+              y: 0,
+              letterSpacing: '0.18em',
+              duration: 0.42,
+              ease: 'power3.out'
+            },
+            0.62
+          );
+        }
+
+        // Beat 2 (1.05s - 1.95s): Two-Band Stepped Cobalt Shutter + Real Assets Glide Home
+        if (accentLineEl) {
+          tl.to(
             accentLineEl,
             {
               scaleX: 0,
-              duration: 0.2,
+              opacity: 0,
+              duration: 0.24,
               ease: 'power3.in'
             },
-            0.75
+            0.98
           );
-      }
+        }
+        if (introTagEl) {
+          tl.to(
+            introTagEl,
+            {
+              opacity: 0,
+              y: -10,
+              duration: 0.22,
+              ease: 'power2.in'
+            },
+            0.98
+          );
+        }
+        if (glowEl) {
+          tl.to(
+            glowEl,
+            {
+              opacity: 0,
+              scale: 1.35,
+              duration: 0.4,
+              ease: 'power2.in'
+            },
+            1.02
+          );
+        }
 
-      // Beat 2 (0.95s - 1.90s): Blue Reveal + Shared Assets Fly Home
-      tl.to(
-        curtainEl,
-        {
-          yPercent: -102,
-          duration: 0.9,
-          ease: 'expo.inOut'
-        },
-        0.95
-      );
-
-      if (skipBtnEl) {
         tl.to(
-          skipBtnEl,
+          curtainPrimaryEl,
           {
-            opacity: 0,
-            y: -10,
-            pointerEvents: 'none',
-            duration: 0.25,
-            ease: 'power2.out'
+            yPercent: -102,
+            duration: 0.84,
+            ease: 'expo.inOut'
           },
-          0.95
+          1.06
         );
-      }
 
-      tl.to(
-        logoEl,
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          duration: 0.85,
-          ease: 'expo.inOut'
-        },
-        1.02
-      );
+        tl.to(
+          curtainTrailEl,
+          {
+            yPercent: -102,
+            duration: 0.84,
+            ease: 'expo.inOut'
+          },
+          1.14
+        );
 
-      tl.to(
-        wordEl,
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          duration: 0.85,
-          ease: 'expo.inOut'
-        },
-        1.05
-      );
+        tl.to(
+          logoEl,
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: 0.86,
+            ease: 'expo.inOut'
+          },
+          1.1
+        );
 
-      // Beat 3 (1.50s - 2.60s): Real 3D Handheld Entrance
-      tl.to(
-        handheldProxy,
-        {
-          p: 1,
-          duration: 1.1,
-          ease: 'power4.out',
-          onUpdate: () => {
-            introProgressRef.current = handheldProxy.p;
-          }
-        },
-        1.5
-      );
+        tl.to(
+          wordEl,
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: 0.86,
+            ease: 'expo.inOut'
+          },
+          1.12
+        );
 
-      // Beat 4 (2.25s - 3.00s): Editorial Chrome Cascade + Unlock
-      tl.to(
-        chromeEls,
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.53,
-          stagger: 0.055,
-          ease: 'power3.out'
-        },
-        2.25
-      );
-    }, sectionRef);
+        // Beat 3 (1.52s - 2.68s): Real 3D Handheld Showcase Flip-In & OLED Boot
+        tl.to(
+          handheldProxy,
+          {
+            p: 1,
+            duration: 1.16,
+            ease: 'power4.out',
+            onUpdate: () => {
+              introProgressRef.current = handheldProxy.p;
+            }
+          },
+          1.52
+        );
+
+        // Beat 4 (2.22s - 3.00s): Editorial Hero Chrome Cascade + Unlock
+        tl.to(
+          chromeEls,
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.56,
+            stagger: 0.055,
+            ease: 'power3.out'
+          },
+          2.22
+        );
+      }, sectionRef);
+    };
+
+    // Wait for Inter font + 2 paint frames (max 240ms) behind solid dark curtain to eliminate frame-0 stutter
+    let started = false;
+    const kickOff = () => {
+      if (started || cancelled) return;
+      started = true;
+      window.clearTimeout(fontTimer);
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(startChoreography);
+      });
+    };
+
+    fontTimer = window.setTimeout(kickOff, 240);
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready.then(kickOff, kickOff);
+    } else {
+      kickOff();
+    }
 
     return () => {
-      detachListeners();
-      timelineRef.current?.kill();
-      timelineRef.current = null;
-      ctx.revert();
+      cancelled = true;
+      window.clearTimeout(fontTimer);
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      ctx?.revert();
+      gsap.set([logoEl, wordEl, ...letterEls, ...chromeEls], {
+        clearProps: 'transform,opacity,transformOrigin,perspective'
+      });
     };
-  }, [playIntro, skipIntro]);
+  }, [playIntro]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'touch') return;
@@ -346,41 +439,42 @@ export function HeroWebGL({ playIntro = false, onIntroComplete }: HeroWebGLProps
     <section
       id="top"
       ref={sectionRef}
-      onClick={playIntro ? skipIntro : undefined}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#2457db] text-white"
     >
-      {/* Shared-Asset Intro Stage Curtain (sits above WebGL Canvas z-15, below promoted Logo & H1 z-40) */}
+      {/* Two-Band Stepped Intro Shutter (sits above WebGL Canvas z-15, below promoted real Logo & H1 z-40) */}
       {playIntro && (
         <>
           <div
-            ref={curtainRef}
-            onClick={(e) => {
-              e.stopPropagation();
-              skipIntro();
-            }}
+            ref={curtainTrailRef}
             aria-hidden="true"
-            className="fixed inset-0 z-30 cursor-pointer bg-[#050608]"
+            className="pointer-events-none fixed inset-0 z-[29] bg-[#1d4ed8]"
           >
-            <div
-              ref={accentLineRef}
-              className="pointer-events-none absolute h-[2px] rounded-full bg-[#60a5fa] shadow-[0_0_16px_rgba(96,165,250,0.65)]"
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2 bg-[#60a5fa]" />
+            <div className="absolute inset-x-0 bottom-0 h-2 bg-[#60a5fa]" />
           </div>
 
-          <button
-            ref={skipBtnRef}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              skipIntro();
-            }}
-            className="fixed bottom-6 right-5 z-50 inline-flex min-h-[40px] items-center rounded-full border border-white/25 bg-[#050608]/80 px-4 py-2 text-xs font-semibold tracking-wide text-white/75 backdrop-blur-sm transition-colors hover:border-white/50 hover:text-white sm:right-8"
+          <div
+            ref={curtainPrimaryRef}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-30 overflow-hidden bg-[#050608]"
           >
-            Tap or press Esc to skip
-          </button>
+            <div
+              ref={glowRef}
+              className="absolute left-1/2 top-1/2 h-[62vw] max-h-[520px] w-[62vw] max-w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(36,87,219,0.75)_0%,rgba(96,165,250,0.22)_42%,rgba(5,6,8,0)_72%)]"
+            />
+            <div
+              ref={accentLineRef}
+              className="absolute h-[2px] rounded-full bg-[#60a5fa] shadow-[0_0_20px_rgba(96,165,250,0.8)]"
+            />
+            <p
+              ref={introTagRef}
+              className="absolute inset-x-0 text-center text-[11px] font-bold uppercase text-[#93c5fd]"
+            >
+              Offline · Zero Cloud · {APP_VERSION}
+            </p>
+            <div className="absolute inset-x-0 bottom-0 h-1.5 bg-[#60a5fa]" />
+          </div>
         </>
       )}
 
