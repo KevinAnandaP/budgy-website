@@ -90,23 +90,30 @@ export function HeroWebGL() {
         </nav>
       </header>
 
-      {/* Centerpiece: Oversized edge-to-edge "Budgy" behind live WebGL 3D Handheld */}
-      <div className="relative flex flex-1 items-center justify-center px-4">
-        <h1 className="pointer-events-none select-none text-center text-[27vw] font-black leading-[0.86] tracking-[-0.06em] text-white sm:text-[23vw]">
-          Budgy
-        </h1>
+      {/* Centerpiece: fully legible "Budgy" wordmark paired with unobstructed live WebGL 3D Handheld */}
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center gap-3 px-5 py-2 sm:px-8 lg:flex-row lg:justify-between lg:gap-6">
+        <div className="relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left">
+          <h1 className="select-none text-[22vw] font-black leading-[0.86] tracking-[-0.06em] text-white sm:text-[18vw] lg:text-[12.5vw] xl:text-[11.5vw]">
+            Budgy
+          </h1>
+          <p className="mt-2 hidden max-w-[360px] text-sm font-semibold leading-relaxed text-white/85 lg:block">
+            Fast thumb keypad, honest multi-wallet balances, and custom date burn rate. Completely offline on Android.
+          </p>
+        </div>
 
-        {/* Shared-Canvas 3D View portal floating directly in front of the wordmark */}
-        <View className="absolute inset-0 z-10 mx-auto h-full w-full max-w-[820px]">
-          <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={38} />
-          <StudioRig accentColor="#60a5fa" />
-          <BudgyHandheld3D
-            screenIndex={screenIndex}
-            pointerRef={pointerRef}
-            scrollProgressRef={scrollProgressRef}
-            onInteract={cycleScreen}
-          />
-        </View>
+        {/* Shared-Canvas 3D View portal placed in its own unobstructed column/row */}
+        <div className="relative z-10 h-[46dvh] min-h-[280px] w-full max-w-[400px] sm:h-[50dvh] sm:max-w-[460px] lg:h-[62dvh] lg:max-h-[560px] lg:max-w-[540px] lg:flex-1">
+          <View className="h-full w-full">
+            <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={38} />
+            <StudioRig accentColor="#60a5fa" />
+            <BudgyHandheld3D
+              screenIndex={screenIndex}
+              pointerRef={pointerRef}
+              scrollProgressRef={scrollProgressRef}
+              onInteract={cycleScreen}
+            />
+          </View>
+        </div>
       </div>
 
       {/* Minimal bottom editorial bar */}
