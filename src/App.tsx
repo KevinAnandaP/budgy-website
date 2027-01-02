@@ -162,7 +162,7 @@ export default function App() {
         <Canvas
           frameloop={activeFeature ? 'never' : 'always'}
           eventSource={rootRef as React.RefObject<HTMLElement>}
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
           style={{
             position: 'fixed',

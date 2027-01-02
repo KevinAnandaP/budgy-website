@@ -15,7 +15,7 @@ export function StudioRig({ accentColor = '#2457db' }: StudioRigProps) {
       <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
       <directionalLight position={[-5, -2, 3]} intensity={1.1} color={accentColor} />
       <pointLight position={[0, 3, 4]} intensity={1.4} color="#dbeafe" />
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={128} frames={1}>
         <Lightformer
           form="rect"
           intensity={3.2}

@@ -97,7 +97,7 @@ export function HeroWebGL() {
         </h1>
 
         {/* Shared-Canvas 3D View portal floating directly in front of the wordmark */}
-        <View className="absolute inset-0 z-10 mx-auto h-full w-full max-w-[720px]">
+        <View className="absolute inset-0 z-10 mx-auto h-full w-full max-w-[820px]">
           <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={38} />
           <StudioRig accentColor="#60a5fa" />
           <BudgyHandheld3D
