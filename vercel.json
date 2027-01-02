@@ -3,14 +3,25 @@
   "framework": "vite",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
           "value": "budgy-website.vercel.app"
         }
       ],
-      "destination": "https://budgy.kevinananda.my.id/:path*",
+      "destination": "https://budgy.kevinananda.my.id/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "budgy-website.vercel.app"
+        }
+      ],
+      "destination": "https://budgy.kevinananda.my.id/:path+",
       "permanent": true
     }
   ],
